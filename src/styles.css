@@ -152,17 +152,21 @@ button { font: inherit; color: inherit; }
 /* ---------- Vista ampliada ---------- */
 .overlay { position: fixed; inset: 0; background: rgba(27, 23, 54, .85); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
 .viewer { width: 100%; max-width: 860px; max-height: 100%; overflow: auto; background: var(--case); border: 4px solid var(--ink); border-radius: 16px; box-shadow: 8px 8px 0 #000; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+/* Ningún bloque se encoge dentro de la ventana: si no cabe todo, la ventana hace scroll
+   (antes el texto podía salirse de su recuadro en pantallas bajas). */
+.viewer > * { flex-shrink: 0; min-width: 0; }
 .viewer-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-family: var(--pixel); font-size: 14px; color: var(--paper); text-shadow: 2px 2px 0 var(--ink); }
 .viewer-photo { background: var(--screen); border: 4px solid var(--ink); padding: 14px; }
 .viewer-photo .ph { border: 4px solid var(--ink); background: var(--ink); }
 .viewer-photo img { display: block; width: 100%; max-height: 60vh; object-fit: contain; }
 .viewer-photo .ph-loading, .viewer-photo .ph-error { aspect-ratio: 4 / 3; max-height: 60vh; }
 .dialog { --spr-size: 88px; position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 10px; background: var(--ink); color: var(--paper); border: 4px solid var(--ink); padding: 12px calc(var(--spr-size) + 20px) 12px 16px; min-height: calc(var(--spr-size) + 24px); font-size: 26px; line-height: 1.2; }
-.dialog-line { margin: 0; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.dialog-line { margin: 0; min-width: 0; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
 .details-btn { font-size: 10px; }
 .dialog .spr { --spr-size: inherit; right: 12px; top: 50%; bottom: auto; transform: translateY(-50%); }
 .details { background: var(--ink); color: var(--data-text); border: 4px solid var(--data-dim); padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; font-size: 23px; line-height: 1.2; }
-.details-row { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.details-row { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+.details-row > span { display: block; min-width: 0; }
 .details-key { font-family: var(--pixel); font-size: 9px; color: var(--data-dim); }
 .details .none { color: var(--data-dim); }
 .dialog .bub { bottom: auto; top: -36px; }
@@ -241,6 +245,11 @@ button { font: inherit; color: inherit; }
   .under { display: none; }
 
   .grid { --card-min: 120px; --gap: 10px; --spr: 36px; --pad: 4px; --bw: 3px; --shadow: 3px; height: 58vh; }
+  /* Años y meses: una carpeta por fila, como antes; las fotos siguen en 2 columnas. */
+  .grid.folders { --card-min: 100%; --spr: 48px; }
+  .grid.folders .card-bar { font-size: 9px; padding: 5px 8px; }
+  .grid.folders .card-sub { font-size: 18px; }
+  .grid.folders .here-txt { display: inline; }
   .card-bar { font-size: 7px; padding: 4px 5px; }
   .here-txt { display: none; }
   .card-info { padding-left: 6px; padding-right: 4px; }
@@ -253,12 +262,7 @@ button { font: inherit; color: inherit; }
   .ball { width: 26px; height: 26px; border-width: 2px; }
   .ball::after { width: 8px; height: 8px; margin: -4px 0 0 -4px; border-width: 2px; }
 
-  /* Como una Pokédex de mano: pantalla, luego controles, y los datos debajo
-     (los datos cambian de alto; así no empujan la cruceta). */
   .side { display: flex; align-items: stretch; gap: 12px; }
-  .controls { order: 1; }
-  .sorts { order: 2; }
-  .data { order: 3; }
   .data { padding: 10px; gap: 8px; min-height: 0; border-width: 3px; box-shadow: inset 0 0 0 3px #3a3270; }
   .data-preview { max-width: 200px; align-self: center; border-width: 3px; }
   .data-lines { font-size: 20px; }

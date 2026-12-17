@@ -181,7 +181,7 @@ export default function App() {
                 ) : !tree ? (
                   <p className="status">Cargando<span className="blink">…</span></p>
                 ) : (
-                  <main ref={gridRef} className="grid">
+                  <main ref={gridRef} className={`grid${M ? "" : " folders"}`}>
                     {!M && folders.map((f, i) => (
                       <FolderCard key={f.id} item={f} on={i === pos} onClick={f.go} />
                     ))}
