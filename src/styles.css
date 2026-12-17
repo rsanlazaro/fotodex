@@ -212,8 +212,8 @@ button { font: inherit; color: inherit; }
   .card-sub { font-size: 18px; }
   /* Pantalla con scroll propio: la cruceta queda cerca, como en una Pokédex de mano. */
   .screen { min-height: 0; }
-  /* Alto fijo: la pantalla no cambia de tamaño entre vistas, así los botones no se mueven. */
-  .grid { height: min(62vh, 640px); align-content: start; overflow-y: auto; overscroll-behavior: contain; padding: 4px 10px 10px 4px; margin: -4px -10px -10px -4px; scrollbar-color: var(--lilac) transparent; }
+  /* La pantalla crece con su contenido hasta un tope; si hay más, hace scroll por dentro. */
+  .grid { max-height: min(62vh, 640px); align-content: start; overflow-y: auto; overscroll-behavior: contain; padding: 4px 10px 10px 4px; margin: -4px -10px -10px -4px; scrollbar-color: var(--lilac) transparent; }
   .side { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 18px; }
   .data { grid-row: span 2; }
   .data-preview { max-width: 320px; width: 100%; }
@@ -244,12 +244,7 @@ button { font: inherit; color: inherit; }
   .crumb { padding: 6px 8px; min-height: 36px; border-width: 2px; }
   .under { display: none; }
 
-  .grid { --card-min: 120px; --gap: 10px; --spr: 36px; --pad: 4px; --bw: 3px; --shadow: 3px; height: 58vh; }
-  /* Años y meses: una carpeta por fila, como antes; las fotos siguen en 2 columnas. */
-  .grid.folders { --card-min: 100%; --spr: 48px; }
-  .grid.folders .card-bar { font-size: 9px; padding: 5px 8px; }
-  .grid.folders .card-sub { font-size: 18px; }
-  .grid.folders .here-txt { display: inline; }
+  .grid { --card-min: 120px; --gap: 10px; --spr: 36px; --pad: 4px; --bw: 3px; --shadow: 3px; max-height: 58vh; }
   .card-bar { font-size: 7px; padding: 4px 5px; }
   .here-txt { display: none; }
   .card-info { padding-left: 6px; padding-right: 4px; }
