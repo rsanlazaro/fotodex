@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import Sprite from './Sprite.jsx';
 
-export default function Viewer({ photo, num, total, path, onClose, onPrev, onNext }) {
+export default function Viewer({ photo, num, total, onClose, onPrev, onNext }) {
   const closeRef = useRef();
   useEffect(() => { closeRef.current?.focus(); }, []);
 
@@ -17,7 +17,7 @@ export default function Viewer({ photo, num, total, path, onClose, onPrev, onNex
         </div>
         <div className="dialog">
           <span style={{ color: '#f6f5ff' }}>¡Has encontrado <strong>{photo.name}</strong>!</span><br />
-          <span className="small">Tomada el {photo.dateLabel} · {path}</span><br />
+          <span className="small">{photo.dateSource === 'upload' ? 'Subida' : 'Tomada'} el {photo.dateLabel}</span><br />
           <span className="small" style={{ color: photo.description ? '#f6f5ff' : '#8e9be6' }}>
             {photo.description || 'Sin descripción.'}
           </span>

@@ -1,4 +1,4 @@
-import { demoPhotos, demoTree } from './demo.js';
+import { demoPhotos } from './demo.js';
 
 export const DEMO = import.meta.env.VITE_DEMO === 'true';
 
@@ -13,19 +13,15 @@ async function request(url, init) {
   return data;
 }
 
-export async function getTree() {
-  if (DEMO) return demoTree();
-  return (await request('/api/tree')).years;
-}
-
-export async function getPhotos(folderId) {
-  if (DEMO) return demoPhotos(folderId);
-  const { photos } = await request(`/api/photos?folder=${encodeURIComponent(folderId)}`);
-  return photos.map((p) => ({
+/** Nombre de la carpeta de Drive y todas sus fotos (sin agrupar). */
+export async function getPhotos() {
+  if (DEMO) return { folder: 'Demo', photos: demoPhotos() };
+  const { folder, photos } = await request('/api/photos');
+  return { folder, photos: photos.map((p) => ({
     ...p,
     thumb: `/api/image?id=${encodeURIComponent(p.id)}&size=thumb`,
     large: `/api/image?id=${encodeURIComponent(p.id)}&size=large`,
-  }));
+  })) };
 }
 
 export async function saveDescription(id, description, pin) {

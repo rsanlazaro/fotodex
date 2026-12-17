@@ -2,7 +2,6 @@
 import { JWT } from 'google-auth-library';
 
 const API = 'https://www.googleapis.com/drive/v3';
-const FOLDER = 'application/vnd.google-apps.folder';
 
 let client;
 
@@ -70,11 +69,6 @@ export async function listAll(q, fields, orderBy = 'name') {
   return out;
 }
 
-/** Subcarpetas directas de varias carpetas a la vez (en bloques para no hacer la URL enorme). */
-export async function childFolders(parentIds) {
-  return childrenOf(parentIds, `mimeType = '${FOLDER}'`, 'id, name, parents');
-}
-
 /** Imágenes directas de varias carpetas a la vez. */
 export async function childImages(parentIds, fields) {
   return childrenOf(parentIds, "mimeType contains 'image/'", fields);
@@ -109,28 +103,8 @@ export async function fetchMedia(id) {
   return driveFetch(`/files/${encodeURIComponent(id)}?alt=media&supportsAllDrives=true`);
 }
 
-/**
- * Comprueba que un archivo esté exactamente en /Galería/<año>/<mes>/,
- * para que la web no pueda leer ni modificar nada fuera de esa carpeta.
- */
+/** Comprueba que el archivo esté directamente en la carpeta de la galería. */
 export async function isInsideGallery(fileId) {
-  const root = getRootId();
-  let id = fileId;
-  for (let depth = 0; depth < 3; depth++) {
-    const f = await getFile(id, 'id, parents');
-    const parent = f.parents?.[0];
-    if (!parent) return false;
-    if (depth === 2) return parent === root;
-    id = parent;
-  }
-  return false;
+  const f = await getFile(fileId, 'id, parents');
+  return Boolean(f.parents?.includes(getRootId()));
 }
-
-/** "07-Julio" -> 7. Acepta también "7", "07 Julio", "07_julio". */
-export function monthNumber(name) {
-  const m = /^(\d{1,2})/.exec(name.trim());
-  const n = m ? Number(m[1]) : NaN;
-  return n >= 1 && n <= 12 ? n : null;
-}
-
-export const isYear = (name) => /^\d{4}$/.test(name.trim());

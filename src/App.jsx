@@ -1,20 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { DEMO, getPhotos, getTree } from './api.js';
+import { DEMO, getPhotos } from './api.js';
 import { FolderCard, PhotoCard } from './components/Cards.jsx';
 import Description from './components/Description.jsx';
 import Viewer from './components/Viewer.jsx';
 import { formatDate, MONTHS, pad2, pad3 } from './format.js';
+import { groupByDate } from './library.js';
 
 const CARD_MIN = 190;
 const GAP = 20;
 
 export default function App() {
-  const [tree, setTree] = useState(null);
-  const [treeError, setTreeError] = useState(null);
+  const [allPhotos, setAllPhotos] = useState(null);
+  const [loadError, setLoadError] = useState(null);
+  const [folderName, setFolderName] = useState('');
   const [yearId, setYearId] = useState(null);
   const [monthId, setMonthId] = useState(null);
-  const [photosByMonth, setPhotosByMonth] = useState({});
-  const [photosError, setPhotosError] = useState(null);
   const [sort, setSort] = useState('name');
   const [cur, setCur] = useState(0);
   const [open, setOpen] = useState(false);
@@ -22,22 +22,17 @@ export default function App() {
   const gridRef = useRef();
 
   useEffect(() => {
-    getTree().then(setTree).catch(setTreeError);
+    getPhotos()
+      .then(({ folder, photos }) => { setFolderName(folder); setAllPhotos(photos); })
+      .catch(setLoadError);
   }, []);
 
+  // Agrupación automática por fecha (EXIF o, si no hay, fecha de subida).
+  const tree = useMemo(() => (allPhotos ? groupByDate(allPhotos) : null), [allPhotos]);
   const Y = tree?.find((y) => y.id === yearId);
   const M = Y?.months.find((m) => m.id === monthId);
 
-  useEffect(() => {
-    if (!M || photosByMonth[M.id]) return;
-    setPhotosError(null);
-    getPhotos(M.id)
-      .then((list) => setPhotosByMonth((s) => ({ ...s, [M.id]: list })))
-      .catch(setPhotosError);
-  }, [M, photosByMonth]);
-
   // ---------- Lo que muestra la pantalla ----------
-  let path = '/Galería';
   let folders = [];
   let photos = [];
   let summary = '';
@@ -50,23 +45,21 @@ export default function App() {
       sub: `${y.months.length} ${y.months.length === 1 ? 'mes' : 'meses'} · ${y.total} fotos`,
       go: () => { setYearId(y.id); setMonthId(null); setCur(0); },
     }));
-    message = tree.length ? '¡Bienvenido! Elige un año.' : 'Aún no hay carpetas de año en Drive.';
+    message = tree.length ? '¡Bienvenido! Elige un año.' : 'Aún no hay fotos en la carpeta de Drive.';
     summary = `${tree.length} AÑOS`;
   } else if (!M) {
-    path += `/${Y.year}`;
     folders = Y.months.map((m) => ({
       id: m.id, tag: `MES ${pad2(m.month)}`, label: MONTHS[m.month - 1], bg: '#cdbcf2',
-      sub: `${m.count} fotos`,
+      sub: `${m.photos.length} fotos`,
       go: () => { setMonthId(m.id); setCur(0); },
     }));
     message = `Año ${Y.year}: elige un mes.`;
     summary = `${Y.total} FOTOS`;
   } else {
-    path += `/${Y.year}/${M.folder}`;
     message = `${MONTHS[M.month - 1]} ${Y.year}`;
   }
 
-  const rawPhotos = M ? photosByMonth[M.id] : null;
+  const rawPhotos = M ? M.photos : null;
   photos = useMemo(() => {
     if (!rawPhotos) return [];
     return rawPhotos
@@ -74,7 +67,7 @@ export default function App() {
       .sort((a, b) => (sort === 'name' ? a.name.localeCompare(b.name, 'es', { numeric: true }) : b.date.localeCompare(a.date)))
       .map((p) => ({ ...p, dateLabel: formatDate(p.date) }));
   }, [rawPhotos, sort]);
-  if (M) summary = rawPhotos ? `${photos.length} FOTOS` : '...';
+  if (M) summary = `${photos.length} FOTOS`;
 
   const list = M ? photos : folders;
   const count = list.length;
@@ -109,11 +102,8 @@ export default function App() {
   const goYear = () => { setMonthId(null); setCur(0); setOpen(false); setEditing(false); };
 
   const onSaved = useCallback((id, description) => {
-    setPhotosByMonth((s) => ({
-      ...s,
-      [monthId]: s[monthId].map((p) => (p.id === id ? { ...p, description } : p)),
-    }));
-  }, [monthId]);
+    setAllPhotos((list) => list.map((p) => (p.id === id ? { ...p, description } : p)));
+  }, []);
 
   // Teclado: flechas = cruceta, Enter/A = abrir, Escape/Retroceso/B = volver.
   const keys = useRef();
@@ -172,17 +162,13 @@ export default function App() {
                   {M && (<><span aria-hidden="true">▶</span><span className="crumb current">{MONTHS[M.month - 1].toUpperCase()}</span></>)}
                 </nav>
 
-                {treeError ? (
+                {loadError ? (
                   <p className="status error" role="alert">
-                    No pude leer la galería: {treeError.message}
-                    {treeError.code === 'not_configured' && <><br />Revisa las variables de entorno en Netlify (ver GUIA-GOOGLE-DRIVE.md).</>}
+                    No pude leer la galería: {loadError.message}
+                    {loadError.code === 'not_configured' && <><br />Revisa las variables de entorno en Netlify (ver GUIA-GOOGLE-DRIVE.md).</>}
                   </p>
                 ) : !tree ? (
                   <p className="status">Cargando<span className="blink">…</span></p>
-                ) : M && photosError ? (
-                  <p className="status error" role="alert">No pude cargar las fotos: {photosError.message}</p>
-                ) : M && !rawPhotos ? (
-                  <p className="status">Cargando fotos<span className="blink">…</span></p>
                 ) : (
                   <main ref={gridRef} className="grid">
                     {!M && folders.map((f, i) => (
@@ -192,10 +178,10 @@ export default function App() {
                       <PhotoCard key={p.id} photo={p} num={pad3(i + 1)} on={i === pos}
                         onClick={() => { if (i === pos) setOpen(true); else { setCur(i); setEditing(false); } }} />
                     ))}
-                    {M && (
+                    {!M && tree.length === 0 && (
                       <div className="empty">
                         <b>+</b>
-                        <span>Sube fotos a {path} en Drive y aparecerán aquí</span>
+                        <span>Sube fotos a la carpeta {folderName} de Drive y se ordenarán solas por año y mes</span>
                       </div>
                     )}
                   </main>
@@ -216,14 +202,14 @@ export default function App() {
                   <div className="data-preview"><img src={photo.thumb} alt="" /></div>
                   <div className="data-lines">
                     <div className="hl">▶ Nº {pad3(pos + 1)} · {photo.name}</div>
-                    <div>Fecha: {photo.dateLabel}</div>
-                    <div>Carpeta: {path}</div>
+                    <div>Fecha: {photo.dateLabel}{photo.dateSource === 'upload' ? ' (subida, sin EXIF)' : ''}</div>
                   </div>
                   <Description photo={photo} onSaved={onSaved} editing={editing} setEditing={setEditing} />
                 </>
               ) : (
                 <>
                   <p style={{ margin: 0, fontSize: 24, lineHeight: 1.3 }}>{message}</p>
+                  {folderName && <p style={{ margin: 0, fontSize: 22, overflowWrap: 'anywhere' }}>Carpeta de Drive: {folderName}</p>}
                   {item && !M && (
                     <div className="folder-sel">
                       <svg className="px" width="64" height="48" viewBox="0 0 16 12" aria-hidden="true" style={{ flex: 'none' }}>
@@ -235,7 +221,6 @@ export default function App() {
                       </div>
                     </div>
                   )}
-                  <p style={{ margin: 0, fontSize: 22, lineHeight: 1.3, overflowWrap: 'anywhere' }}>Carpeta: {path}</p>
                 </>
               )}
               <div className="hints">
@@ -278,7 +263,7 @@ export default function App() {
 
       {open && photo && (
         <Viewer
-          photo={photo} num={pad3(pos + 1)} total={count} path={path}
+          photo={photo} num={pad3(pos + 1)} total={count}
           onClose={() => setOpen(false)} onPrev={() => move(-1)} onNext={() => move(1)}
         />
       )}
