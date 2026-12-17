@@ -2,12 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DEMO, getPhotos } from './api.js';
 import { FolderCard, PhotoCard } from './components/Cards.jsx';
 import Description from './components/Description.jsx';
+import Photo from './components/Photo.jsx';
 import Viewer from './components/Viewer.jsx';
 import { formatDate, MONTHS, pad2, pad3 } from './format.js';
 import { groupByDate } from './library.js';
-
-const CARD_MIN = 190;
-const GAP = 20;
 
 export default function App() {
   const [allPhotos, setAllPhotos] = useState(null);
@@ -76,9 +74,11 @@ export default function App() {
   const photo = M ? item : null;
 
   // ---------- Acciones ----------
+  // Columnas reales de la cuadrícula (cambian según el tamaño de pantalla).
   const cols = () => {
-    const w = gridRef.current?.clientWidth ?? 600;
-    return Math.max(1, Math.floor((w + GAP) / (CARD_MIN + GAP)));
+    const g = gridRef.current;
+    if (!g) return 1;
+    return Math.max(1, getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length);
   };
   const move = (d) => {
     if (!count) return;
@@ -199,7 +199,7 @@ export default function App() {
               <div className="data-head"><span>DATOS</span><span>{summary}</span></div>
               {photo ? (
                 <>
-                  <div className="data-preview"><img src={photo.thumb} alt="" /></div>
+                  <div className="data-preview"><Photo src={photo.thumb} /></div>
                   <div className="data-lines">
                     <div className="hl">▶ Nº {pad3(pos + 1)} · {photo.name}</div>
                     <div>Fecha: {photo.dateLabel}{photo.dateSource === 'upload' ? ' (subida, sin EXIF)' : ''}</div>

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import Photo from './Photo.jsx';
 import Sprite from './Sprite.jsx';
 
 export default function Viewer({ photo, num, total, onClose, onPrev, onNext }) {
@@ -13,7 +14,7 @@ export default function Viewer({ photo, num, total, onClose, onPrev, onNext }) {
           <button ref={closeRef} type="button" className="btn close" onClick={onClose} aria-label="Cerrar">X</button>
         </div>
         <div className="viewer-photo">
-          <img src={photo.large} alt={photo.description || photo.name} />
+          <Photo src={photo.large} alt={photo.description || photo.name} placeholder={photo.thumb} />
         </div>
         <div className="dialog">
           <span style={{ color: '#f6f5ff' }}>¡Has encontrado <strong>{photo.name}</strong>!</span><br />

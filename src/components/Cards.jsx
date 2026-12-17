@@ -1,3 +1,4 @@
+import Photo from './Photo.jsx';
 import Sprite from './Sprite.jsx';
 
 function FolderIcon() {
@@ -22,10 +23,10 @@ export function FolderCard({ item, on, onClick }) {
         aria-current={on ? 'true' : undefined}
         data-cursor={on || undefined}
       >
-        <div className="card-bar"><span>{item.tag}</span><span>{on ? '◀ AQUÍ' : ''}</span></div>
+        <div className="card-bar"><span>{item.tag}</span><span>{on ? <>◀<span className="here-txt"> AQUÍ</span></> : ''}</span></div>
         <div className="card-art"><FolderIcon /></div>
         <div className="card-info">
-          <span className="card-label">{item.label}</span>
+          <span className="card-label" title={item.label}>{item.label}</span>
           <span className="card-sub">{item.sub}</span>
         </div>
       </button>
@@ -46,10 +47,10 @@ export function PhotoCard({ photo, num, on, onClick }) {
         aria-current={on ? 'true' : undefined}
         data-cursor={on || undefined}
       >
-        <div className="card-bar"><span>Nº {num}</span><span>{on ? '◀ AQUÍ' : ''}</span></div>
-        <div className="card-art"><img className="photo" src={photo.thumb} alt="" loading="lazy" /></div>
+        <div className="card-bar"><span>Nº {num}</span><span>{on ? <>◀<span className="here-txt"> AQUÍ</span></> : ''}</span></div>
+        <div className="card-art"><Photo className="photo" src={photo.thumb} lazy /></div>
         <div className="card-info">
-          <span className="card-name">{photo.name}</span>
+          <span className="card-name" title={photo.name}>{photo.name}</span>
           <span className="card-sub">{photo.dateLabel}</span>
         </div>
       </button>
