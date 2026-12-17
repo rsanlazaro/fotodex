@@ -124,9 +124,20 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // Mantener visible la tarjeta con el cursor.
+  // Al entrar a otro año o mes, la pantalla empieza desde arriba (sin mover la página).
+  useEffect(() => { if (gridRef.current) gridRef.current.scrollTop = 0; }, [yearId, monthId]);
+
+  // Mantener visible la tarjeta con el cursor moviendo SOLO el scroll interno de la
+  // pantalla (móvil/tablet). La página no se mueve, así la cruceta se queda donde está.
   useEffect(() => {
-    gridRef.current?.querySelector('[data-cursor]')?.scrollIntoView({ block: 'nearest' });
+    const grid = gridRef.current;
+    const card = grid?.querySelector('[data-cursor]');
+    if (!grid || !card || grid.scrollHeight <= grid.clientHeight) return;
+    const g = grid.getBoundingClientRect();
+    const c = card.getBoundingClientRect();
+    const margin = 12;
+    if (c.top < g.top + margin) grid.scrollTop -= g.top + margin - c.top;
+    else if (c.bottom > g.bottom - margin) grid.scrollTop += c.bottom - (g.bottom - margin);
   }, [pos, yearId, monthId]);
 
   let aHint, bHint;

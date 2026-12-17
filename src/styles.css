@@ -157,9 +157,14 @@ button { font: inherit; color: inherit; }
 .viewer-photo .ph { border: 4px solid var(--ink); background: var(--ink); }
 .viewer-photo img { display: block; width: 100%; max-height: 60vh; object-fit: contain; }
 .viewer-photo .ph-loading, .viewer-photo .ph-error { aspect-ratio: 4 / 3; max-height: 60vh; }
-.dialog { position: relative; background: var(--ink); color: var(--data-text); border: 4px solid var(--ink); padding: 12px 112px 12px 16px; min-height: 96px; font-size: 26px; line-height: 1.25; }
-.dialog .small { font-size: 22px; }
-.dialog .spr { --spr-size: 96px; right: 8px; top: 50%; bottom: auto; transform: translateY(-50%); }
+.dialog { --spr-size: 88px; position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 10px; background: var(--ink); color: var(--paper); border: 4px solid var(--ink); padding: 12px calc(var(--spr-size) + 20px) 12px 16px; min-height: calc(var(--spr-size) + 24px); font-size: 26px; line-height: 1.2; }
+.dialog-line { margin: 0; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.details-btn { font-size: 10px; }
+.dialog .spr { --spr-size: inherit; right: 12px; top: 50%; bottom: auto; transform: translateY(-50%); }
+.details { background: var(--ink); color: var(--data-text); border: 4px solid var(--data-dim); padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; font-size: 23px; line-height: 1.2; }
+.details-row { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.details-key { font-family: var(--pixel); font-size: 9px; color: var(--data-dim); }
+.details .none { color: var(--data-dim); }
 .dialog .bub { bottom: auto; top: -36px; }
 .viewer-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
 .btn { font-family: var(--pixel); font-size: 12px; padding: 12px 16px; min-height: 44px; border: 4px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
@@ -203,7 +208,8 @@ button { font: inherit; color: inherit; }
   .card-sub { font-size: 18px; }
   /* Pantalla con scroll propio: la cruceta queda cerca, como en una Pokédex de mano. */
   .screen { min-height: 0; }
-  .grid { max-height: min(62vh, 640px); overflow-y: auto; overscroll-behavior: contain; padding: 4px 10px 10px 4px; margin: -4px -10px -10px -4px; scrollbar-color: var(--lilac) transparent; }
+  /* Alto fijo: la pantalla no cambia de tamaño entre vistas, así los botones no se mueven. */
+  .grid { height: min(62vh, 640px); align-content: start; overflow-y: auto; overscroll-behavior: contain; padding: 4px 10px 10px 4px; margin: -4px -10px -10px -4px; scrollbar-color: var(--lilac) transparent; }
   .side { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 18px; }
   .data { grid-row: span 2; }
   .data-preview { max-width: 320px; width: 100%; }
@@ -234,7 +240,7 @@ button { font: inherit; color: inherit; }
   .crumb { padding: 6px 8px; min-height: 36px; border-width: 2px; }
   .under { display: none; }
 
-  .grid { --card-min: 120px; --gap: 10px; --spr: 36px; --pad: 4px; --bw: 3px; --shadow: 3px; max-height: 58vh; }
+  .grid { --card-min: 120px; --gap: 10px; --spr: 36px; --pad: 4px; --bw: 3px; --shadow: 3px; height: 58vh; }
   .card-bar { font-size: 7px; padding: 4px 5px; }
   .here-txt { display: none; }
   .card-info { padding-left: 6px; padding-right: 4px; }
@@ -247,7 +253,12 @@ button { font: inherit; color: inherit; }
   .ball { width: 26px; height: 26px; border-width: 2px; }
   .ball::after { width: 8px; height: 8px; margin: -4px 0 0 -4px; border-width: 2px; }
 
+  /* Como una Pokédex de mano: pantalla, luego controles, y los datos debajo
+     (los datos cambian de alto; así no empujan la cruceta). */
   .side { display: flex; align-items: stretch; gap: 12px; }
+  .controls { order: 1; }
+  .sorts { order: 2; }
+  .data { order: 3; }
   .data { padding: 10px; gap: 8px; min-height: 0; border-width: 3px; box-shadow: inset 0 0 0 3px #3a3270; }
   .data-preview { max-width: 200px; align-self: center; border-width: 3px; }
   .data-lines { font-size: 20px; }
@@ -266,9 +277,11 @@ button { font: inherit; color: inherit; }
   .viewer-head { font-size: 11px; }
   .viewer-photo { padding: 6px; border-width: 3px; }
   .viewer-photo img { max-height: 55vh; }
-  .dialog { font-size: 20px; padding: 10px 72px 10px 12px; min-height: 80px; }
-  .dialog .small { font-size: 17px; }
-  .dialog .spr { --spr-size: 60px; right: 6px; }
+  .dialog { --spr-size: 56px; font-size: 20px; padding: 10px calc(var(--spr-size) + 12px) 10px 12px; gap: 8px; border-width: 3px; }
+  .dialog .spr { right: 6px; }
+  .details-btn { font-size: 8px; min-height: 36px; }
+  .details { padding: 10px 12px; font-size: 19px; border-width: 3px; }
+  .details-key { font-size: 8px; }
   .viewer-nav { gap: 8px; }
   .viewer-nav .btn { flex: 1 1 auto; justify-content: center; font-size: 9px; padding: 10px 8px; }
 }
