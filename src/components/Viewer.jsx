@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Photo from './Photo.jsx';
 import Sprite from './Sprite.jsx';
-import { useSwipe } from '../swipe.js';
+import { useSwipe } from '../swipe.jsx';
 
 export default function Viewer({ photo, num, total, onClose, onPrev, onNext }) {
   const closeRef = useRef();
