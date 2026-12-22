@@ -204,6 +204,15 @@ button { font: inherit; color: inherit; }
 @keyframes dots { 0% { width: 0; } 25% { width: 1ch; } 50% { width: 2ch; } 75%, 100% { width: 3ch; } }
 @keyframes stripes { to { background-position: 22.6px 0; } }
 
+/* ---------- Deslizar para cambiar de foto ---------- */
+/* pan-y: el navegador sigue haciendo scroll vertical, el gesto horizontal es nuestro. */
+.swipe { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.swipe img { -webkit-user-drag: none; }
+.slide-next .ph { animation: slide-next .25s steps(4); }
+.slide-prev .ph { animation: slide-prev .25s steps(4); }
+@keyframes slide-next { from { transform: translateX(24px); opacity: .4; } }
+@keyframes slide-prev { from { transform: translateX(-24px); opacity: .4; } }
+
 /* ---------- Tablet (600–1023 px) ---------- */
 @media (max-width: 1023px) {
   .grid { --card-min: 150px; --gap: 14px; --spr: 46px; --pad: 5px; --shadow: 4px; }
@@ -286,7 +295,7 @@ button { font: inherit; color: inherit; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ball, .ph-loader, .ph-loading .ph-text::after { animation: none; }
+  .ball, .ph-loader, .ph-loading .ph-text::after, .slide-next .ph, .slide-prev .ph { animation: none; }
   .blink, .spr img, .spr.hop img { animation: none; }
   .card { transition: none; }
 }

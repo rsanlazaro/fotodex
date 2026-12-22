@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import Photo from './Photo.jsx';
 import Sprite from './Sprite.jsx';
+import { useSwipe } from '../swipe.js';
 
 export default function Viewer({ photo, num, total, onClose, onPrev, onNext }) {
   const closeRef = useRef();
   // Los detalles se quedan abiertos o cerrados al pasar a la foto anterior/siguiente.
   const [details, setDetails] = useState(false);
   const viewerRef = useRef();
+  // Deslizar el dedo sobre la foto: izquierda = siguiente, derecha = anterior.
+  const swipe = useSwipe(onPrev, onNext);
   // Al abrir los detalles en pantallas bajas, baja el scroll de la ventana para que se vean.
   useEffect(() => {
     const v = viewerRef.current;
@@ -21,7 +24,7 @@ export default function Viewer({ photo, num, total, onClose, onPrev, onNext }) {
           <span>Nº {num} / {total}</span>
           <button ref={closeRef} type="button" className="btn close" onClick={onClose} aria-label="Cerrar">X</button>
         </div>
-        <div className="viewer-photo">
+        <div className={`viewer-photo swipe${swipe.dir ? ` slide-${swipe.dir}` : ''}`} {...swipe.handlers}>
           <Photo src={photo.large} alt={photo.description || photo.name} placeholder={photo.thumb} />
         </div>
         <div className="dialog">

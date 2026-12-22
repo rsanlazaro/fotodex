@@ -6,6 +6,7 @@ import Photo from './components/Photo.jsx';
 import Viewer from './components/Viewer.jsx';
 import { formatDate, MONTHS, pad2, pad3 } from './format.js';
 import { groupByDate } from './library.js';
+import { useSwipe } from './swipe.js';
 
 export default function App() {
   const [allPhotos, setAllPhotos] = useState(null);
@@ -98,6 +99,8 @@ export default function App() {
   };
   const up = () => (open ? setOpen(false) : move(-cols()));
   const down = () => { if (!open) move(cols()); };
+  // Deslizar el dedo sobre la foto de la pantalla de datos = foto anterior/siguiente.
+  const dataSwipe = useSwipe(() => move(-1), () => move(1));
   const goRoot = () => { setYearId(null); setMonthId(null); setCur(0); setOpen(false); setEditing(false); };
   const goYear = () => { setMonthId(null); setCur(0); setOpen(false); setEditing(false); };
 
@@ -210,7 +213,9 @@ export default function App() {
               <div className="data-head"><span>DATOS</span><span>{summary}</span></div>
               {photo ? (
                 <>
-                  <div className="data-preview"><Photo src={photo.thumb} /></div>
+                  <div className={`data-preview swipe${dataSwipe.dir ? ` slide-${dataSwipe.dir}` : ''}`} {...dataSwipe.handlers}>
+                    <Photo src={photo.thumb} />
+                  </div>
                   <div className="data-lines">
                     <div className="hl">▶ Nº {pad3(pos + 1)} · {photo.name}</div>
                     <div>Fecha: {photo.dateLabel}{photo.dateSource === 'upload' ? ' (subida, sin EXIF)' : ''}</div>
