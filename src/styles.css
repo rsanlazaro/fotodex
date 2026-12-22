@@ -157,7 +157,7 @@ button { font: inherit; color: inherit; }
 .viewer > * { flex-shrink: 0; min-width: 0; }
 .viewer-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-family: var(--pixel); font-size: 14px; color: var(--paper); text-shadow: 2px 2px 0 var(--ink); }
 .viewer-photo { background: var(--screen); border: 4px solid var(--ink); padding: 14px; }
-.viewer-photo .ph { border: 4px solid var(--ink); background: var(--ink); }
+.viewer-photo .zoom-area { border: 4px solid var(--ink); background: var(--ink); }
 .viewer-photo img { display: block; width: 100%; max-height: 60vh; object-fit: contain; }
 .viewer-photo .ph-loading, .viewer-photo .ph-error { aspect-ratio: 4 / 3; max-height: 60vh; }
 .dialog { --spr-size: 88px; position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 10px; background: var(--ink); color: var(--paper); border: 4px solid var(--ink); padding: 12px calc(var(--spr-size) + 20px) 12px 16px; min-height: calc(var(--spr-size) + 24px); font-size: 26px; line-height: 1.2; }
@@ -212,6 +212,12 @@ button { font: inherit; color: inherit; }
 .slide-prev .ph { animation: slide-prev .25s steps(4); }
 @keyframes slide-next { from { transform: translateX(24px); opacity: .4; } }
 @keyframes slide-prev { from { transform: translateX(-24px); opacity: .4; } }
+
+/* ---------- Zoom con dos dedos en la vista ampliada ---------- */
+.zoom-area { overflow: hidden; }
+/* Con zoom, todos los gestos son nuestros (mover la foto), no del scroll. */
+.zoom-area.zoomed { touch-action: none; }
+.zoom-content { transform-origin: 0 0; will-change: transform; }
 
 /* ---------- Tablet (600–1023 px) ---------- */
 @media (max-width: 1023px) {

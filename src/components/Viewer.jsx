@@ -2,14 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import Photo from './Photo.jsx';
 import Sprite from './Sprite.jsx';
 import { useSwipe } from '../swipe.jsx';
+import { usePinchZoom } from '../zoom.js';
 
 export default function Viewer({ photo, num, total, onClose, onPrev, onNext }) {
   const closeRef = useRef();
   // Los detalles se quedan abiertos o cerrados al pasar a la foto anterior/siguiente.
   const [details, setDetails] = useState(false);
   const viewerRef = useRef();
-  // Deslizar el dedo sobre la foto: izquierda = siguiente, derecha = anterior.
-  const swipe = useSwipe(onPrev, onNext);
+  // Pellizcar con dos dedos para hacer zoom; doble toque para acercar/restablecer.
+  const zoom = usePinchZoom(photo.large);
+  // Deslizar el dedo sobre la foto: izquierda = siguiente, derecha = anterior (no mientras hay zoom).
+  const swipe = useSwipe(onPrev, onNext, zoom.zoomed);
   // Al abrir los detalles en pantallas bajas, baja el scroll de la ventana para que se vean.
   useEffect(() => {
     const v = viewerRef.current;
@@ -25,7 +28,11 @@ export default function Viewer({ photo, num, total, onClose, onPrev, onNext }) {
           <button ref={closeRef} type="button" className="btn close" onClick={onClose} aria-label="Cerrar">X</button>
         </div>
         <div className={`viewer-photo swipe${swipe.dir ? ` slide-${swipe.dir}` : ''}`} {...swipe.handlers}>
-          <Photo src={photo.large} alt={photo.description || photo.name} placeholder={photo.thumb} />
+          <div ref={zoom.areaRef} className={`zoom-area${zoom.zoomed ? ' zoomed' : ''}`}>
+            <div ref={zoom.contentRef} className="zoom-content">
+              <Photo src={photo.large} alt={photo.description || photo.name} placeholder={photo.thumb} />
+            </div>
+          </div>
         </div>
         <div className="dialog">
           <p className="dialog-line">¡Has encontrado <strong>{photo.name}</strong>!</p>
