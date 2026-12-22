@@ -6,7 +6,7 @@ import Photo from './components/Photo.jsx';
 import Viewer from './components/Viewer.jsx';
 import { formatDate, MONTHS, pad2, pad3 } from './format.js';
 import { groupByDate } from './library.js';
-import { useSwipe } from './swipe.js';
+import { useSwipe } from './swipe.jsx';
 
 export default function App() {
   const [allPhotos, setAllPhotos] = useState(null);
