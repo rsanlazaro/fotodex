@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { getSession, login } from '../api.js';
 import { pad2 } from '../format.js';
 import { SNORLAX } from '../sprites.js';
+import PokeImg from './PokeImg.jsx';
 
 const openingDate = new Intl.DateTimeFormat('es-MX', {
   timeZone: 'America/Mexico_City', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
@@ -105,7 +106,7 @@ function Countdown({ session, onZero, onOpen }) {
       <div className="count" role="timer" aria-label="Tiempo que falta para abrir">
         {parts.map(([label, n]) => <div key={label}><b>{pad2(n)}</b><span>{label}</span></div>)}
       </div>
-      <img className="snorlax asleep" src={SNORLAX} alt="Snorlax dormido" />
+      <PokeImg className="snorlax asleep" sources={SNORLAX} alt="Snorlax dormido" />
       <p className="gate-dialog">
         ¡Un SNORLAX dormido bloquea el camino! Despertará el {openingDate.format(session.unlockAt)} (hora de Ciudad de México).
       </p>
@@ -119,7 +120,7 @@ function Password({ onOpen }) {
   return (
     <>
       <h2>¡SNORLAX DESPERTÓ!</h2>
-      <img className="snorlax" src={SNORLAX} alt="Snorlax despierto" />
+      <PokeImg className="snorlax" sources={SNORLAX} alt="Snorlax despierto" />
       <p className="gate-dialog">Solo deja pasar a quien sepa la contraseña.<span className="blink">▼</span></p>
       <PasswordForm onOpen={onOpen} />
     </>
