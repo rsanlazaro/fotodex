@@ -31,7 +31,7 @@ export default function Gate({ children }) {
 
   // El nombre y de qué trata la app no se muestran hasta que termina la cuenta atrás.
   const revealed = session?.state === 'password' || session?.state === 'open';
-  useEffect(() => { document.title = revealed ? 'Fotodex' : 'Próximamente'; }, [revealed]);
+  useEffect(() => { document.title = revealed ? 'Álbum de entrenador' : 'Próximamente'; }, [revealed]);
 
   if (session?.state === 'open') return children;
 
