@@ -1,17 +1,24 @@
 // POST /api/login { password } -> si es correcta, guarda una cookie firmada durante 30 días.
-import { isLocked, passwordMatches, sessionCookie } from '../lib/access.mjs';
+import { isLocked, isTestPassword, passwordMatches, sessionCookie } from '../lib/access.mjs';
 import { handleError, json } from '../lib/http.mjs';
 
 export default async (req) => {
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
   try {
-    if (isLocked()) return json({ error: 'locked', message: 'Todavía no abre' }, 403);
-
     const body = await req.json().catch(() => null);
-    if (!passwordMatches(String(body?.password ?? ''))) {
+    const password = String(body?.password ?? '');
+    const headers = { 'Cache-Control': 'no-store' };
+
+    // La contraseña de prueba entra siempre, también antes de la fecha de apertura.
+    if (isTestPassword(password)) {
+      return json({ state: 'open' }, 200, { ...headers, 'Set-Cookie': sessionCookie(req, 'test') });
+    }
+    if (isLocked()) return json({ error: 'locked', message: 'Todavía no abre' }, 403, headers);
+
+    if (!passwordMatches(password)) {
       return json({ error: 'bad_password', message: 'Contraseña incorrecta' }, 401);
     }
-    return json({ state: 'open' }, 200, { 'Set-Cookie': sessionCookie(req), 'Cache-Control': 'no-store' });
+    return json({ state: 'open' }, 200, { ...headers, 'Set-Cookie': sessionCookie(req) });
   } catch (err) {
     return handleError(err);
   }

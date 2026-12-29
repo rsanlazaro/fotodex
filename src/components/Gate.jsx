@@ -35,7 +35,7 @@ export default function Gate({ children }) {
   if (session?.state === 'open') return children;
 
   let content;
-  if (session?.state === 'locked') content = <Countdown session={session} onZero={check} />;
+  if (session?.state === 'locked') content = <Countdown session={session} onZero={check} onOpen={check} />;
   else if (session?.state === 'password') content = <Password onOpen={check} />;
   else if (error) {
     content = (
@@ -72,7 +72,7 @@ export default function Gate({ children }) {
   );
 }
 
-function Countdown({ session, onZero }) {
+function Countdown({ session, onZero, onOpen }) {
   const left = () => Math.max(0, Math.ceil((session.unlockAt - (Date.now() + session.offset)) / 1000));
   const [seconds, setSeconds] = useState(left);
   const lastCheck = useRef(0);
@@ -109,11 +109,24 @@ function Countdown({ session, onZero }) {
       <p className="gate-dialog">
         ¡Un SNORLAX dormido bloquea el camino! Despertará el {openingDate.format(session.unlockAt)} (hora de Ciudad de México).
       </p>
+      {/* Con la contraseña de prueba se entra antes de tiempo; la normal todavía no sirve. */}
+      <PasswordForm onOpen={onOpen} autoFocus={false} />
     </>
   );
 }
 
 function Password({ onOpen }) {
+  return (
+    <>
+      <h2>¡SNORLAX DESPERTÓ!</h2>
+      <img className="snorlax" src={SNORLAX} alt="Snorlax despierto" />
+      <p className="gate-dialog">Solo deja pasar a quien sepa la contraseña.<span className="blink">▼</span></p>
+      <PasswordForm onOpen={onOpen} />
+    </>
+  );
+}
+
+function PasswordForm({ onOpen, autoFocus = true }) {
   const [password, setPassword] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
@@ -133,17 +146,12 @@ function Password({ onOpen }) {
   };
 
   return (
-    <>
-      <h2>¡SNORLAX DESPERTÓ!</h2>
-      <img className="snorlax" src={SNORLAX} alt="Snorlax despierto" />
-      <p className="gate-dialog">Solo deja pasar a quien sepa la contraseña.<span className="blink">▼</span></p>
-      <form className="gate-form" onSubmit={submit}>
-        <label htmlFor="access-password">Contraseña</label>
-        <input id="access-password" type="password" autoComplete="current-password" required autoFocus
-          value={password} onChange={(e) => setPassword(e.target.value)} />
-        <button type="submit" className="btn alt" disabled={sending}>{sending ? '...' : 'ENTRAR'}</button>
-        {error && <span className="gate-error" role="alert">{error}</span>}
-      </form>
-    </>
+    <form className="gate-form" onSubmit={submit}>
+      <label htmlFor="access-password">Contraseña</label>
+      <input id="access-password" type="password" autoComplete="current-password" required autoFocus={autoFocus}
+        value={password} onChange={(e) => setPassword(e.target.value)} />
+      <button type="submit" className="btn alt" disabled={sending}>{sending ? '...' : 'ENTRAR'}</button>
+      {error && <span className="gate-error" role="alert">{error}</span>}
+    </form>
   );
 }

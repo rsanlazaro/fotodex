@@ -34,29 +34,46 @@ const safeEqual = (a, b) => timingSafeEqual(sha(a), sha(b));
 
 export const passwordMatches = (given) => safeEqual(given, getPassword());
 
-// La firma depende de la contraseña: si la cambias, todas las sesiones anteriores caducan.
-const sign = (expires) =>
-  createHmac('sha256', getPassword()).update(`${COOKIE}:${expires}`).digest('hex');
+// Contraseña de prueba: entra aunque la fecha de apertura no haya llegado.
+// Su sesión se firma con ella misma, así que funciona aunque falte ACCESS_PASSWORD.
+const TEST_PASSWORD = 'checktestonline.1';
+export const isTestPassword = (given) => safeEqual(given, TEST_PASSWORD);
 
-export function sessionCookie(req) {
+// La firma depende de la contraseña: si la cambias, todas las sesiones anteriores caducan.
+const sign = (mode, expires) =>
+  createHmac('sha256', mode === 'test' ? TEST_PASSWORD : getPassword())
+    .update(`${COOKIE}:${mode}:${expires}`).digest('hex');
+
+/** mode: "full" (contraseña normal) o "test" (contraseña de prueba, ignora la fecha). */
+export function sessionCookie(req, mode = 'full') {
   const expires = Date.now() + SESSION_SECONDS * 1000;
   // En local (http://localhost) Safari no guarda cookies "Secure".
   const secure = new URL(req.url).hostname === 'localhost' ? '' : '; Secure';
-  return `${COOKIE}=${expires}.${sign(expires)}; Path=/; Max-Age=${SESSION_SECONDS}; HttpOnly; SameSite=Lax${secure}`;
+  return `${COOKIE}=${mode}.${expires}.${sign(mode, expires)}; Path=/; Max-Age=${SESSION_SECONDS}; HttpOnly; SameSite=Lax${secure}`;
 }
 
-export function hasSession(req) {
-  getPassword();
+/** Tipo de sesión válida de esta visita ("full" o "test"), o null si no tiene. */
+export function readSession(req) {
   const cookies = (req.headers.get('cookie') || '').split(';').map((c) => c.trim());
   const value = cookies.find((c) => c.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1);
-  const [, expires, signature] = /^(\d+)\.([0-9a-f]{64})$/.exec(value || '') || [];
-  return Boolean(expires) && Number(expires) > Date.now() && safeEqual(signature, sign(expires));
+  const [, mode, expires, signature] = /^(full|test)\.(\d+)\.([0-9a-f]{64})$/.exec(value || '') || [];
+  if (!mode || Number(expires) <= Date.now()) return null;
+  return safeEqual(signature, sign(mode, expires)) ? mode : null;
+}
+
+/** Estado de la galería para esta visita: "locked", "password" u "open". */
+export function accessState(req) {
+  const mode = readSession(req);
+  if (mode === 'test') return 'open';
+  if (isLocked()) return 'locked';
+  return mode ? 'open' : 'password';
 }
 
 /** Respuesta de rechazo si la galería sigue cerrada para esta visita, o null si puede pasar. */
 export function denyAccess(req) {
   const headers = { 'Cache-Control': 'no-store' };
-  if (isLocked()) return json({ error: 'locked', message: 'Todavía no abre' }, 403, headers);
-  if (!hasSession(req)) return json({ error: 'auth_required', message: 'Escribe la contraseña para entrar' }, 401, headers);
+  const state = accessState(req);
+  if (state === 'locked') return json({ error: 'locked', message: 'Todavía no abre' }, 403, headers);
+  if (state === 'password') return json({ error: 'auth_required', message: 'Escribe la contraseña para entrar' }, 401, headers);
   return null;
 }
