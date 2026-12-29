@@ -1,10 +1,14 @@
 // GET /api/photos -> todas las fotos de la carpeta de la galería, con su fecha.
 // La app las agrupa por año y mes; no hacen falta subcarpetas en Drive.
+import { denyAccess } from '../lib/access.mjs';
 import { childImages, getFile, getRootId } from '../lib/drive.mjs';
 import { handleError, json } from '../lib/http.mjs';
 
-export default async () => {
+export default async (req) => {
   try {
+    const denied = denyAccess(req);
+    if (denied) return denied;
+
     const root = await getFile(getRootId(), 'id, name');
     const files = await childImages(
       [root.id],
@@ -24,7 +28,7 @@ export default async () => {
       };
     });
 
-    return json({ folder: root.name, photos }, 200, { 'Cache-Control': 'public, max-age=30' });
+    return json({ folder: root.name, photos }, 200, { 'Cache-Control': 'private, max-age=30' });
   } catch (err) {
     return handleError(err);
   }

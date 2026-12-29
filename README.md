@@ -27,6 +27,7 @@ Tú subes fotos a una carpeta de Google Drive y Fotodex las ordena solas por añ
 - 🗂️ **Sin base de datos:** Google Drive es la única fuente. Las fotos nuevas aparecen solas.
 - ✏️ **Descripciones tipo entrada de Pokédex:** se guardan en el campo *Descripción* del archivo en Drive. Se editan desde Drive o desde la web, con clave.
 - 🐾 **Sprites animados:** cada foto lleva un Pokémon que se balancea y brinca al tocarlo.
+- ⏳ **Cuenta atrás y contraseña:** un Snorlax bloquea la entrada hasta Año Nuevo y después pide una contraseña.
 - 🔒 **Drive privado:** las fotos no se hacen públicas. Las sirve una función con una service account.
 - ♿ **Accesible:** botones reales, foco visible y respeta *reducir movimiento*.
 
@@ -70,6 +71,8 @@ flowchart LR
 | `DRIVE_ROOT_FOLDER_ID` | ID de la carpeta de Drive con las fotos |
 | `GOOGLE_CLIENT_EMAIL` | `client_email` del JSON de la service account |
 | `GOOGLE_PRIVATE_KEY` | `private_key` del JSON de la service account |
+| `ACCESS_PASSWORD` | Contraseña para entrar a la galería (obligatoria: sin ella no abre) |
+| `UNLOCK_AT` | Fecha de apertura con zona horaria (opcional). Por defecto `2027-01-01T00:00:00-06:00` |
 | `EDIT_PIN` | Clave para editar descripciones desde la web (opcional) |
 
 > [!IMPORTANT]
@@ -92,19 +95,23 @@ Todas las rutas son Netlify Functions (`netlify/functions/`).
 
 | Método | Ruta | Descripción |
 |---|---|---|
+| `GET` | `/api/session` | Estado para esta visita: `locked`, `password` u `open`, y la fecha de apertura |
+| `POST` | `/api/login` | `{ password }` guarda una cookie firmada durante 30 días. Máx. 10 intentos por minuto |
 | `GET` | `/api/photos` | Todas las fotos de la carpeta: nombre, fecha (EXIF o subida), descripción y enlace a Drive |
-| `GET` | `/api/image?id=<id>&size=thumb\|large` | La imagen (480 px o 1600 px), con caché en el CDN |
+| `GET` | `/api/image?id=<id>&size=thumb\|large` | La imagen (480 px o 1600 px), con caché en el navegador |
 | `POST` | `/api/describe` | `{ id, description, pin }` guarda la descripción en Drive (máx. 140 caracteres) |
+
+`photos`, `image` y `describe` responden 403 antes de la apertura y 401 sin haber escrito la contraseña.
 
 ## 📁 Estructura
 
 ```
 fotodex/
 ├── netlify/
-│   ├── functions/      # photos, image, describe
-│   └── lib/            # cliente de Drive y utilidades HTTP
+│   ├── functions/      # session, login, photos, image, describe
+│   └── lib/            # cliente de Drive, control de acceso y utilidades HTTP
 ├── src/
-│   ├── components/     # tarjetas, sprite, descripción, vista ampliada
+│   ├── components/     # puerta de entrada, tarjetas, sprite, descripción, vista ampliada
 │   ├── App.jsx         # navegación Año › Mes › Fotos, cursor y botones
 │   ├── library.js      # agrupa las fotos por año y mes
 │   ├── sprites.js      # sprites de PokéAPI
@@ -118,7 +125,7 @@ fotodex/
 - La clave de la service account solo vive en Netlify. El navegador nunca la ve.
 - Las funciones solo leen o modifican archivos que estén directamente en la carpeta de la galería.
 - Editar descripciones requiere la clave `EDIT_PIN`.
-- **Cualquiera con el enlace del sitio puede ver las fotos.** Para hacerlo privado, activa la protección por contraseña de Netlify o Netlify Identity.
+- La fecha de apertura y la contraseña se comprueban en el servidor, también para cada imagen. Si cambias `ACCESS_PASSWORD`, todos tienen que volver a entrar.
 
 ## 🙏 Créditos
 

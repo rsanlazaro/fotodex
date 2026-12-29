@@ -1,5 +1,6 @@
 // GET /api/image?id=<id>&size=thumb|large -> la imagen, servida a través de la función
 // (los archivos de Drive son privados; solo la service account puede leerlos).
+import { denyAccess } from '../lib/access.mjs';
 import { authHeader, fetchMedia, getFile, isInsideGallery } from '../lib/drive.mjs';
 import { handleError, json } from '../lib/http.mjs';
 
@@ -9,6 +10,9 @@ const MAX_BYTES = 5.5 * 1024 * 1024;
 
 export default async (req) => {
   try {
+    const denied = denyAccess(req);
+    if (denied) return denied;
+
     const url = new URL(req.url);
     const id = url.searchParams.get('id');
     const px = SIZES[url.searchParams.get('size')] || SIZES.thumb;
@@ -37,9 +41,8 @@ export default async (req) => {
       status: 200,
       headers: {
         'Content-Type': res.headers.get('content-type') || file.mimeType || 'image/jpeg',
-        // Cache en el navegador y en el CDN de Netlify: cada imagen se pide a Drive una sola vez al día.
-        'Cache-Control': 'public, max-age=86400',
-        'Netlify-CDN-Cache-Control': 'public, max-age=604800, stale-while-revalidate=86400',
+        // Solo en el navegador de quien ya entró. En el CDN no: serviría las fotos sin pedir contraseña.
+        'Cache-Control': 'private, max-age=86400',
       },
     });
   } catch (err) {

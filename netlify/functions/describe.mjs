@@ -1,6 +1,7 @@
 // POST /api/describe  { id, description, pin } -> guarda la descripción en el campo
 // "description" del archivo de Drive. Protegido con la clave EDIT_PIN.
 import { timingSafeEqual } from 'node:crypto';
+import { denyAccess } from '../lib/access.mjs';
 import { isInsideGallery, updateDescription } from '../lib/drive.mjs';
 import { handleError, json } from '../lib/http.mjs';
 
@@ -9,6 +10,9 @@ const MAX = 140;
 export default async (req) => {
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
   try {
+    const denied = denyAccess(req);
+    if (denied) return denied;
+
     const expected = process.env.EDIT_PIN;
     if (!expected) return json({ error: 'edit_disabled', message: 'La edición está desactivada (falta EDIT_PIN)' }, 403);
 

@@ -8,9 +8,27 @@ async function request(url, init) {
   if (!res.ok) {
     const err = new Error(data.message || `Error ${res.status}`);
     err.code = data.error;
+    // La sesión caducó o cambió la contraseña: Gate.jsx vuelve a pedirla.
+    if (data.error === 'locked' || data.error === 'auth_required') window.dispatchEvent(new Event('access:closed'));
     throw err;
   }
   return data;
+}
+
+/** Estado de acceso: { state: 'locked' | 'password' | 'open', unlockAt, now }. */
+export async function getSession() {
+  if (DEMO) return { state: 'open' };
+  const session = await request('/api/session', { cache: 'no-store' });
+  if (!session.state) throw new Error('El servidor no respondió. En local usa "netlify dev".');
+  return session;
+}
+
+export async function login(password) {
+  return request('/api/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password }),
+  });
 }
 
 /** Nombre de la carpeta de Drive y todas sus fotos (sin agrupar). */

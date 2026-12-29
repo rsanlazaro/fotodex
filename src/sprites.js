@@ -20,6 +20,8 @@ function hash(str) {
   return h >>> 0;
 }
 
+export const SNORLAX = `${BASE}143.gif`;
+
 /** Siempre el mismo Pokémon para la misma foto o carpeta. */
 export function spriteFor(key) {
   const [id, name] = POKEMON[hash(String(key)) % POKEMON.length];
