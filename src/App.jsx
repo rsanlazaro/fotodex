@@ -3,10 +3,12 @@ import { DEMO, getPhotos } from './api.js';
 import { FolderCard, PhotoCard } from './components/Cards.jsx';
 import Description from './components/Description.jsx';
 import Photo from './components/Photo.jsx';
+import ScrollSlider from './components/ScrollSlider.jsx';
 import Viewer from './components/Viewer.jsx';
 import { formatDate, MONTHS, pad2, pad3 } from './format.js';
+import { useCursorInView, useGridRows } from './gridScroll.js';
 import { groupByDate } from './library.js';
-import { useSwipe } from './swipe.jsx';
+import { useSwipe } from './swipe.js';
 
 export default function App() {
   const [allPhotos, setAllPhotos] = useState(null);
@@ -127,21 +129,15 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // Al entrar a otro año o mes, la pantalla empieza desde arriba (sin mover la página).
-  useEffect(() => { if (gridRef.current) gridRef.current.scrollTop = 0; }, [yearId, monthId]);
+  // Pantalla de 2 filas como máximo; el resto se ve con la barra de scroll.
+  const overflow = useGridRows(gridRef, [tree, yearId, monthId, sort]);
 
-  // Mantener visible la tarjeta con el cursor moviendo SOLO el scroll interno de la
-  // pantalla (móvil/tablet). La página no se mueve, así la cruceta se queda donde está.
-  useEffect(() => {
-    const grid = gridRef.current;
-    const card = grid?.querySelector('[data-cursor]');
-    if (!grid || !card || grid.scrollHeight <= grid.clientHeight) return;
-    const g = grid.getBoundingClientRect();
-    const c = card.getBoundingClientRect();
-    const margin = 12;
-    if (c.top < g.top + margin) grid.scrollTop -= g.top + margin - c.top;
-    else if (c.bottom > g.bottom - margin) grid.scrollTop += c.bottom - (g.bottom - margin);
-  }, [pos, yearId, monthId]);
+  // Al entrar a otro año o mes, o cambiar el orden, la pantalla empieza desde arriba
+  // (sin mover la página).
+  useEffect(() => { if (gridRef.current) gridRef.current.scrollTop = 0; }, [yearId, monthId, sort]);
+
+  // La página no se mueve al usar la cruceta: solo el scroll interno de la pantalla.
+  useCursorInView(gridRef, [pos, yearId, monthId, sort]);
 
   let aHint, bHint;
   if (open) { aHint = 'cerrar vista'; bHint = 'cerrar vista'; }
@@ -184,7 +180,8 @@ export default function App() {
                 ) : !tree ? (
                   <p className="status">Cargando<span className="blink">…</span></p>
                 ) : (
-                  <main ref={gridRef} className={`grid${M ? "" : " folders"}`}>
+                  <div className="grid-wrap">
+                  <main ref={gridRef} id="rejilla" className={`grid${M ? "" : " folders"}`}>
                     {!M && folders.map((f, i) => (
                       <FolderCard key={f.id} item={f} on={i === pos} onClick={f.go} />
                     ))}
@@ -199,6 +196,8 @@ export default function App() {
                       </div>
                     )}
                   </main>
+                  {overflow && <ScrollSlider targetRef={gridRef} id="rejilla" label={M ? 'Desplazar fotos' : 'Desplazar carpetas'} />}
+                  </div>
                 )}
               </div>
             </div>
